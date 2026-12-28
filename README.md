@@ -2,9 +2,9 @@
 
 A game-style app wheel for Windows. Hold `\`, point at an app, let go.
 
-![Two apps about to open side by side](docs/fuse.png)
+[![The wheel opening, picking apps and pairing two of them](docs/demo.gif)](docs/demo.mp4)
 
-[Watch the 44-second demo](docs/demo.mp4)
+[Watch the full 44-second demo with sound](docs/demo.mp4)
 
 ## Install
 
@@ -40,6 +40,8 @@ Wheeli installs for your account only, in `%LOCALAPPDATA%\Programs\Wheeli`, and 
 It works well on a spare mouse button: set the button to `\` in your mouse's software.
 
 The tray icon dims while the wheel is off, and it stays off after a restart. The tray menu has the same switch, and one for sounds.
+
+![Two apps about to open side by side](docs/fuse.png)
 
 ![The second wheel](docs/second-wheel.png)
 
