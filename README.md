@@ -76,4 +76,6 @@ Saved slots belong to each computer and are kept in `slot.txt` next to the app.
 
 To try it without opening anything, quit Wheeli from the tray and run `Wheeli.exe --pretend` from the folder it is installed in.
 
-App names and logos belong to their owners.
+## License
+
+The code is under the [MIT license](LICENSE). App names and logos belong to their owners and are not covered by it.
