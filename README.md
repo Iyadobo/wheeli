@@ -35,16 +35,19 @@ Wheeli installs for your account only, in `%LOCALAPPDATA%\Programs\Wheeli`, and 
 | Save an app to the + | Click it on the second wheel |
 | Change a saved app, or the bottom one | Double-click it, then click another |
 | Type a `\` | Tap the key as usual |
+| Switch the wheel off or on | Tap Ctrl + left Alt together. While it is off, `\` is a normal key. |
 
 It works well on a spare mouse button: set the button to `\` in your mouse's software.
 
-Sounds can be turned off from the tray icon.
+The tray icon dims while the wheel is off, and it stays off after a restart. The tray menu has the same switch, and one for sounds.
 
 ![The second wheel](docs/second-wheel.png)
 
 ## If `\` does nothing
 
-Windows hides key presses from Wheeli in two cases:
+The wheel may be switched off. Tap Ctrl + left Alt together to switch it on.
+
+Windows also hides key presses from Wheeli in two cases:
 
 - The window in front is running as administrator. Click another window and try again.
 - Wheeli was started from a folder that Windows gives low trust. Use the installed copy.
@@ -62,6 +65,7 @@ Saved slots belong to each computer and are kept in `slot.txt` next to the app.
 | File | Does |
 | --- | --- |
 | `HoldKey.cs` | Watches the `\` key: hold, flick, tap or accidental slip |
+| `SwitchKeys.cs` | Spots Ctrl+Alt, which switches the wheel on and off |
 | `CursorLeash.cs` | Keeps the cursor inside the wheel and catches clicks |
 | `WheelWindow.cs` | Draws the wheel and decides what is picked |
 | `Spotlight.cs`, `Screenshot.cs` | The blurred, darkened screen behind it |

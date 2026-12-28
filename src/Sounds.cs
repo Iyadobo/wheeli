@@ -9,14 +9,14 @@ using System.Windows.Threading;
 sealed class Sounds
 {
     // Loudness of each sound, where 1 is as loud as the computer goes.
-    const double OpenLevel = .035, TickLevel = .06, PickLevel = .10, LockLevel = .075, FuseLevel = .11;
+    const double OpenLevel = .035, TickLevel = .06, PickLevel = .10, LockLevel = .075, FuseLevel = .11, SwitchLevel = .07;
     const double NoteGap = .045;        // seconds between the two notes of a fusion
     const int Rate = 48000, Voices = 3;
 
     readonly record struct Clip(nint Data, int Bytes);
 
     readonly Dispatcher thread;
-    readonly Clip open, pick, lockIn, fuse;
+    readonly Clip open, pick, lockIn, fuse, on, off;
     readonly Dictionary<(double Angle, double First, double Second), Clip> ticks = new();
     readonly List<(nint Device, nint Header)> voices = new();
     DispatcherTimer rest = null!;
@@ -47,6 +47,9 @@ sealed class Sounds
             .75 * Math.Sin(2 * Math.PI * (120 * t + 1.6 * (1 - Math.Exp(-t / .018)))) * Math.Exp(-t / .028) +
             .26 * Tone(880, t) * Math.Exp(-t / .040) +
             (t < .035 ? 0 : (.30 * Tone(1760, t - .035) + .17 * Tone(2637, t - .035)) * Math.Exp(-(t - .035) / .055)));
+        // Two soft notes: up for on, down for off.
+        on = MakeSwitch(660, 990);
+        off = MakeSwitch(660, 440);
         using var ready = new ManualResetEventSlim();
         Dispatcher? started = null;
         var worker = new Thread(() =>
@@ -69,6 +72,7 @@ sealed class Sounds
     public void Pick() => Play(pick);
     public void Lock() => Play(lockIn);
     public void Fuse() => Play(fuse);
+    public void Switch(bool to) => Play(to ? on : off);
 
     /// Each direction ticks at its own pitch, slightly to its own side. Two apps make two quick notes,
     /// whether they share a segment or one of them is already held. A note is the direction its app sits in.
@@ -78,6 +82,9 @@ sealed class Sounds
         if (!ticks.TryGetValue(key, out var clip)) ticks[key] = clip = MakeTick(angle, notes);
         Play(clip);
     }
+
+    static Clip MakeSwitch(double first, double second) => Make(.22, 0, SwitchLevel, (t, _) =>
+        Tone(first, t) * Math.Exp(-t / .030) + (t < .080 ? 0 : Tone(second, t - .080) * Math.Exp(-(t - .080) / .040)));
 
     static Clip MakeTick(double angle, double[] notes) =>
         Make(.040 + NoteGap * (notes.Length - 1), .45 * Math.Sin(angle * Math.PI / 180), TickLevel, (t, _) =>

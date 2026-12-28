@@ -6,7 +6,7 @@ using System.Threading;
 using System.Windows.Threading;
 
 /// Watches one key system-wide. Holding it, or pressing it and flicking the mouse, raises Opened
-/// then Released. A quick tap still types the key as normal.
+/// then Released. A quick tap still types the key as normal. Ctrl+Alt switches it off, and the key is then left alone.
 sealed class HoldKey
 {
     const int Vk = 0xDC;            // the \ key
@@ -20,9 +20,12 @@ sealed class HoldKey
     enum State { Idle, Pending, Open, LetGo, WaitForUp, PassThrough }
 
     // Loosened comes the moment the key is up; then either Regripped, or Released (or Cancelled) once the buffer runs out.
-    public event Action? Opened, Regripped, Cancelled, Tapped;
+    public event Action? Opened, Regripped, Cancelled, Tapped, Switched;
     public event Action<Native.Point>? Pressed, Loosened, Released;     // where the cursor was at that moment
 
+    public volatile bool Enabled = true;
+
+    readonly SwitchKeys switchKeys = new();
     State state;
     ushort scan;
     long pressedAt, releasedAt;
@@ -63,6 +66,7 @@ sealed class HoldKey
     {
         if (code < 0 || info.Extra == OwnInput) return Native.CallNextHookEx(hook, code, message, ref info);
         bool down = message is 0x100 or 0x104;
+        if (switchKeys.Saw(info.Vk, down, info.Time)) Switched?.Invoke();
         bool swallow = info.Vk == Vk ? OnTrigger(down, ref info) : down && OnOtherKey(ref info);
         return swallow ? 1 : Native.CallNextHookEx(hook, code, message, ref info);
     }
@@ -74,7 +78,7 @@ sealed class HoldKey
             if (state == State.PassThrough) return false;
             if (state == State.LetGo) { Regrip(); return true; }
             if (state != State.Idle) return true;
-            if (ModifierHeld()) { state = State.PassThrough; return false; }
+            if (!Enabled || ModifierHeld()) { state = State.PassThrough; return false; }
             scan = (ushort)info.Scan;
             state = State.Pending;
             (stillTap, taps) = (true, 1);
